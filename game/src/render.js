@@ -38,6 +38,7 @@ export function drawRoom(c, state, tide, hover, now) {
   drawClock(c); drawMirror(c, state); drawDesk(c, state); drawSafe(c, state);
   drawShelf(c, now); drawDoor(c, state, now);
   drawWater(c, tide, now);
+  if (!state.panel && !state.escaped && !state.drowned) drawObjectiveBeacon(c, state, now);
   if (hover && LAYOUT[hover] && !state.panel) {
     const r = LAYOUT[hover];
     c.strokeStyle = "#ffd977"; c.lineWidth = 3; rr(c, r.x - 4, r.y - 4, r.w + 8, r.h + 8, 12); c.stroke();
@@ -90,8 +91,8 @@ function drawChart(c, state) {
   rows.forEach(([name, n], i) => {
     const y = r.y + 80 + i * 25, circled = ["4", "1", "7"].includes(n);
     txt(c, name, r.x + 22, y, 16, "#55452c", "left", "normal", "Georgia");
-    txt(c, n, r.x + 150, y, 22, circled ? "#a1231a" : "#55452c", "center");
-    if (circled) { c.strokeStyle = "#c22e22"; c.lineWidth = 3; c.beginPath(); c.ellipse(r.x + 150, y, 20, 14, -0.2, 0, 7); c.stroke(); }
+    txt(c, n, r.x + 150, y, 24, circled ? "#a1231a" : "#55452c", "center");
+    if (circled) { c.strokeStyle = "#c22e22"; c.lineWidth = 3; c.beginPath(); c.ellipse(r.x + 150, y, 22, 14, -0.2, 0, 7); c.stroke(); }
   });
   txt(c, "circled = keeper's mark", r.x + r.w / 2, r.y + r.h - 18, 13, "#a1231a", "center", "bold", "Georgia");
 }
@@ -312,6 +313,23 @@ function drawWater(c, tide, now) {
   c.stroke();
   c.fillStyle = "rgba(255,255,255,.5)";
   for (let i = 0; i < 22; i++) { const x = (i * 211 + now / 14) % W; c.beginPath(); c.arc(x, y + 18 + (i * 37) % 90, 3, 0, 7); c.fill(); }
+}
+
+function drawObjectiveBeacon(c, state, now) {
+  // Pulsing ring on the next lock, so a first-time player (and the cover
+  // screenshot) can see where the chain goes next without hovering around.
+  const target = !state.locks.keypad ? { x: 346, y: 470, label: "NEXT · LOCK 1 KEYPAD" }
+    : !state.locks.dial ? { x: 565, y: 494, label: "NEXT · LOCK 2 SAFE DIAL" }
+    : { x: 1145, y: 300, label: "NEXT · LOCK 3 CHAINED DOOR" };
+  const pulse = 1 + Math.sin(now / 260) * 0.08;
+  c.strokeStyle = "rgba(255,217,119,.95)"; c.lineWidth = 4;
+  c.beginPath(); c.arc(target.x, target.y, 52 * pulse, 0, 7); c.stroke();
+  c.strokeStyle = "rgba(255,217,119,.45)"; c.lineWidth = 3;
+  c.beginPath(); c.arc(target.x, target.y, 66 * pulse, 0, 7); c.stroke();
+  const lx = Math.max(16, Math.min(target.x - 104, 1056)), ly = target.y + 74;
+  c.fillStyle = "rgba(8,18,26,.92)"; rr(c, lx, ly, 208, 34, 9); c.fill();
+  c.strokeStyle = "#ffd977"; c.lineWidth = 2; c.stroke();
+  txt(c, target.label, lx + 104, ly + 18, 16, "#ffe9b0", "center");
 }
 
 function drawTopStrip(c, state, tide) {
