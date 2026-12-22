@@ -38,7 +38,6 @@ export function drawRoom(c, state, tide, hover, now) {
   drawClock(c); drawMirror(c, state); drawDesk(c, state); drawSafe(c, state);
   drawShelf(c, now); drawDoor(c, state, now);
   drawWater(c, tide, now);
-  if (!state.panel && !state.escaped && !state.drowned) drawObjectiveBeacon(c, state, now);
   if (hover && LAYOUT[hover] && !state.panel) {
     const r = LAYOUT[hover];
     c.strokeStyle = "#ffd977"; c.lineWidth = 3; rr(c, r.x - 4, r.y - 4, r.w + 8, r.h + 8, 12); c.stroke();
@@ -91,8 +90,8 @@ function drawChart(c, state) {
   rows.forEach(([name, n], i) => {
     const y = r.y + 80 + i * 25, circled = ["4", "1", "7"].includes(n);
     txt(c, name, r.x + 22, y, 16, "#55452c", "left", "normal", "Georgia");
-    txt(c, n, r.x + 150, y, 24, circled ? "#a1231a" : "#55452c", "center");
-    if (circled) { c.strokeStyle = "#c22e22"; c.lineWidth = 3; c.beginPath(); c.ellipse(r.x + 150, y, 22, 14, -0.2, 0, 7); c.stroke(); }
+    txt(c, n, r.x + 150, y, 22, circled ? "#a1231a" : "#55452c", "center");
+    if (circled) { c.strokeStyle = "#c22e22"; c.lineWidth = 3; c.beginPath(); c.ellipse(r.x + 150, y, 20, 14, -0.2, 0, 7); c.stroke(); }
   });
   txt(c, "circled = keeper's mark", r.x + r.w / 2, r.y + r.h - 18, 13, "#a1231a", "center", "bold", "Georgia");
 }
@@ -211,7 +210,7 @@ function drawSafe(c, state) {
     txt(c, "safe open — crank taken", cx, r.y + r.h - 12, 15, "#bfe8c8", "center");
   } else {
     drawDialFace(c, cx, cy, 62, state.dialAngle, state.dialEntry.length);
-    txt(c, "turn the dial: 3 numbers", cx, r.y + r.h - 12, 15, "#e8d9b8", "center");
+    txt(c, "click a number · or ← → + Enter", cx, r.y + r.h - 12, 15, "#e8d9b8", "center");
   }
   badge(c, "LOCK 2", r.x + 8, r.y - 22, state.locks.dial);
   txt(c, "SAFE DIAL", cx + 62, r.y - 6, 16, "#f0d9a8", "center");
@@ -265,6 +264,15 @@ function drawDoor(c, state, now) {
     c.fillStyle = "#543e22"; c.fillRect(0, 0, r.w, r.h); c.restore();
   } else {
     c.fillStyle = "#543e22"; c.fillRect(r.x, r.y, r.w, r.h);
+    if (state.chainLift > 0) {
+      // The door strains open as the chain lifts: a crack of lighthouse
+      // light widens with progress, so the final lock visibly gives way.
+      const crack = 4 + state.chainLift * 44;
+      const g = c.createLinearGradient(r.x, r.y, r.x + crack + 60, r.y);
+      g.addColorStop(0, "rgba(255,233,176,.95)"); g.addColorStop(1, "rgba(255,233,176,0)");
+      c.fillStyle = g; c.fillRect(r.x, r.y, crack + 60, r.h);
+      c.fillStyle = "#ffe9b0"; c.fillRect(r.x, r.y, crack, r.h);
+    }
     c.strokeStyle = "rgba(0,0,0,.45)"; c.lineWidth = 3;
     for (let x = r.x + 40; x < r.x + r.w; x += 40) { c.beginPath(); c.moveTo(x, r.y); c.lineTo(x, r.y + r.h); c.stroke(); }
     c.fillStyle = "#31424c"; c.fillRect(r.x, r.y + 70, r.w, 26); c.fillRect(r.x, r.y + r.h - 110, r.w, 26);
@@ -279,7 +287,7 @@ function drawDoor(c, state, now) {
       c.fillStyle = "#43331c"; c.beginPath(); c.arc(px, py + 2, 9, 0, 7); c.fill(); c.fillRect(px - 4, py + 2, 8, 18);
       txt(c, "PADLOCK", px, py + 58, 15, "#ffe9b0", "center");
     } else if (state.chainLift > 0) {
-      c.fillStyle = "rgba(8,18,26,.85)"; rr(c, r.x + 14, r.y + 108, r.w - 28, 36, 9); c.fill(); txt(c, "CHAIN " + Math.round(state.chainLift * 100) + "% LIFTED", r.x + r.w / 2, r.y + 127, 19, "#ffe9b0", "center");
+      c.fillStyle = "rgba(8,18,26,.85)"; rr(c, r.x + 14, r.y + 108, r.w - 28, 36, 9); c.fill(); txt(c, "CHAIN " + Math.round(state.chainLift * 100) + "% LIFTED", r.x + r.w / 2 + 12, r.y + 127, 20, "#ffe9b0", "center");
     } else {
       txt(c, "padlock off — chain still holds", r.x + r.w / 2, r.y + 130, 15, "#ffe9b0", "center");
     }
@@ -291,7 +299,7 @@ function drawDoor(c, state, now) {
   c.strokeStyle = "#51636d"; c.lineWidth = 3; c.stroke();
   c.fillStyle = "#0f1a20"; c.beginPath(); c.arc(wx, wy - 8, 17, 0, 7); c.fill();
   if (state.crankFitted) drawCrankIcon(c, wx, wy - 8, 1.35, state.chainLift * Math.PI * 6 + now / 900 * (state.turning ? 1 : 0));
-  txt(c, state.crankFitted ? "CRANK FITTED" : "WINCH SOCKET", wx, wy + 72, 14, "#f0d9a8", "center");
+  txt(c, state.crankFitted ? "HOLD SPACE" : "WINCH SOCKET", wx, wy + 72, 14, "#f0d9a8", "center");
 }
 
 function drawChain(c, x1, y1, x2, y2) {
@@ -313,23 +321,6 @@ function drawWater(c, tide, now) {
   c.stroke();
   c.fillStyle = "rgba(255,255,255,.5)";
   for (let i = 0; i < 22; i++) { const x = (i * 211 + now / 14) % W; c.beginPath(); c.arc(x, y + 18 + (i * 37) % 90, 3, 0, 7); c.fill(); }
-}
-
-function drawObjectiveBeacon(c, state, now) {
-  // Pulsing ring on the next lock, so a first-time player (and the cover
-  // screenshot) can see where the chain goes next without hovering around.
-  const target = !state.locks.keypad ? { x: 346, y: 470, label: "NEXT · LOCK 1 KEYPAD" }
-    : !state.locks.dial ? { x: 565, y: 494, label: "NEXT · LOCK 2 SAFE DIAL" }
-    : { x: 1145, y: 300, label: "NEXT · LOCK 3 CHAINED DOOR" };
-  const pulse = 1 + Math.sin(now / 260) * 0.08;
-  c.strokeStyle = "rgba(255,217,119,.95)"; c.lineWidth = 4;
-  c.beginPath(); c.arc(target.x, target.y, 52 * pulse, 0, 7); c.stroke();
-  c.strokeStyle = "rgba(255,217,119,.45)"; c.lineWidth = 3;
-  c.beginPath(); c.arc(target.x, target.y, 66 * pulse, 0, 7); c.stroke();
-  const lx = Math.max(16, Math.min(target.x - 104, 1056)), ly = target.y + 74;
-  c.fillStyle = "rgba(8,18,26,.92)"; rr(c, lx, ly, 208, 34, 9); c.fill();
-  c.strokeStyle = "#ffd977"; c.lineWidth = 2; c.stroke();
-  txt(c, target.label, lx + 104, ly + 18, 16, "#ffe9b0", "center");
 }
 
 function drawTopStrip(c, state, tide) {

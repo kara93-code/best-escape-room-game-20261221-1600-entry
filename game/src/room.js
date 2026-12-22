@@ -17,7 +17,7 @@ export function newRoom() {
     drowned: false,
     startedAt: performance.now(),
     lastProgressAt: performance.now(),
-    message: "LOCK 1 first: read the circled heights on the tide chart, then open the chart drawer.",
+    message: "Locked in the tide vault. Three locks between you and the stairs — and the sea is coming in.",
     flash: null,             // {text, until} big centre feedback
     shake: 0,
   };

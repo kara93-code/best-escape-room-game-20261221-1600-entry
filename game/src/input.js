@@ -84,6 +84,20 @@ export function handleKey(state, key, restart) {
     else if (res === "wrong") sfx.wrong(); else sfx.key();
     return;
   }
+  if (state.panel === "dial" && (key === "ArrowLeft" || key === "ArrowRight" || key === "Enter")) {
+    // Arrow keys turn the dial one number at a time; Enter seats the number
+    // at the top. Same lock, clearer input than circular dragging alone.
+    const cur = Math.round(((state.dialAngle + Math.PI / 2) / (Math.PI * 2)) * 10) % 10;
+    if (key === "Enter") {
+      const res = tryDialNumber(state, (cur + 10) % 10);
+      if (res === "open") { sfx.clunk(); setTimeout(() => { state.panel = null; }, 900); }
+      else if (res === "wrong") sfx.wrong(); else sfx.key();
+    } else {
+      const n = (cur + (key === "ArrowRight" ? 1 : 9)) % 10;
+      state.dialAngle = dialAngleFor(n); sfx.key();
+    }
+    return;
+  }
   if (state.panel === "dial" && /^[0-9]$/.test(key)) {
     const n = Number(key); state.dialAngle = dialAngleFor(n);
     const res = tryDialNumber(state, n);

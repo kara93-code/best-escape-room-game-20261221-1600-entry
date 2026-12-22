@@ -7,8 +7,8 @@ export function applyShot(state, name) {
   if (name === "cover") {
     // Mid-game: lock 1 open, keypad panel up, painting shifted, water at 62%.
     state.locks.keypad = true; state.items = ["key", "note"]; state.selected = "key";
-    state.found.painting = true; state.found.mirror = true; state.keypadEntry = "417";
-    state.message = "LOCK 1 OPEN — Brass Key and Tide Note found. Next: the safe dial.";
+    state.found.painting = true; state.panel = "keypad"; state.keypadEntry = "417";
+    state.message = "LOCK 1 OPEN — Brass Key and Tide Note found. The safe dial is next.";
     return { left: 114, water: 0.62 };
   }
   if (name === "dial") {
